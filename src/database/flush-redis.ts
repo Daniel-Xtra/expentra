@@ -67,10 +67,10 @@ async function main(): Promise<void> {
     await client.connect();
     await client.ping();
     await client.flushdb();
-    console.log('Redis FLUSHDB completed (BullMQ jobs and app caches cleared).');
     console.log(
-      'Restart the API so outbox relay schedules are re-created.',
+      'Redis FLUSHDB completed (BullMQ jobs and app caches cleared).',
     );
+    console.log('Restart the API so outbox relay schedules are re-created.');
   } finally {
     client.disconnect();
   }
