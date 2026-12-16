@@ -6,6 +6,8 @@ on:
     branches: [staging, main, develop]
   push:
     branches: [develop]
+  # Lets deploy workflows run these checks before building.
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
