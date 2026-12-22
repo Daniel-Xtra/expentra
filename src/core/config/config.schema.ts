@@ -34,7 +34,15 @@ export const configValidationSchema = Joi.object({
   JWT_REFRESH_EXPIRES: Joi.string().required(),
   ALLOW_PUBLIC_REGISTRATION: Joi.boolean().required(),
   ALLOWED_ORIGINS: Joi.string().required(),
-  ALLOW_DEV_OPAQUE_TOKEN: Joi.boolean().default(false),
+  ALLOW_DEV_OPAQUE_TOKEN: Joi.boolean()
+    .default(false)
+    .when('NODE_ENV', {
+      is: Joi.string().valid('development', 'test').required(),
+      otherwise: Joi.valid(false).messages({
+        'any.only':
+          'ALLOW_DEV_OPAQUE_TOKEN can only be true when NODE_ENV is development or test',
+      }),
+    }),
   TRUST_PROXY: Joi.boolean().default(false),
   RATE_LIMIT_GLOBAL_LIMIT: Joi.number().integer().min(1).default(300),
   RATE_LIMIT_GLOBAL_TTL: Joi.number().integer().min(1).default(60),
