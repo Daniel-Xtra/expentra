@@ -6,6 +6,8 @@ on:
     branches: [staging, main, develop]
   push:
     branches: [develop]
+  # Lets deploy workflows run these checks before building.
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -36,7 +38,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Lint
-        run: pnpm run lint
+        run: pnpm run lint:check
 
       - name: Build
         run: pnpm run build

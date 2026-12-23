@@ -58,11 +58,11 @@ export class AuthController {
 
   private cookieOptions() {
     const isProd = process.env.NODE_ENV === 'production';
-    const crossSite = process.env.COOKIE_SAMESITE === 'none'; 
+    const crossSite = process.env.COOKIE_SAMESITE === 'none';
 
     return {
       httpOnly: true,
-      secure: isProd || crossSite, 
+      secure: isProd || crossSite,
       sameSite: (crossSite ? 'none' : 'lax') as 'none' | 'lax',
       path: '/',
     };

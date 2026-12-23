@@ -14,10 +14,20 @@ env:
   IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/expentra
 
 jobs:
+  quality:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
   build-and-push-image:
     name: Build and push image
+    needs: quality
+    # A manual run can be started from any branch; only staging may deploy.
+    if: github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Only the digest crosses jobs: an output containing a secret would be dropped.
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
 
     steps:
       - name: Checkout
@@ -33,6 +43,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -54,13 +65,19 @@ jobs:
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          IMAGE_REF: ${{ env.IMAGE_NAME }}@${{ needs.build-and-push-image.outputs.digest }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script_stop: true
+          envs: IMAGE_REF
           script: |
             set -euo pipefail
+            [[ "$IMAGE_REF" == *@sha256:* ]] || { echo "No image digest received"; exit 1; }
+            # The shell value overrides IMAGE_NAME in the server's .env.
+            export IMAGE_NAME="$IMAGE_REF"
             cd /opt/expentra-staging
             git fetch origin staging
             git checkout staging
